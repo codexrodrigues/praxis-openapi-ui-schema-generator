@@ -1,0 +1,23 @@
+{
+  "$id": "https://praxis/xui/resource-map.example.json",
+  "description": "Exemplo de convenções de recursos (genérico, opcional)",
+  "rules": [
+    {
+      "match": { "nameSuffix": "Uuid", "type": "string", "format": "uuid" },
+      "endpoint": "/cadastros/{kebabCaseName}s",
+      "valueField": "uuid",
+      "displayField": "nome"
+    },
+    {
+      "match": { "nameRegex": ".*Grupo.*Uuid$", "type": "string", "format": "uuid" },
+      "endpoint": "/cadastros-basicos/grupos",
+      "valueField": "uuid",
+      "displayField": "descricao"
+    }
+  ],
+  "notes": [
+    "Este arquivo é apenas ilustrativo; não é consumido pelo CLI ainda.",
+    "A ideia é reduzir ui-map repetitivo via convenções por domínio."
+  ]
+}
+

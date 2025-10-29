@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://praxis/xui/ui-map.schema.json",
+  "title": "UI Map Schema",
+  "type": "object",
+  "description": "Mapeia overrides de UI por schema e propriedade",
+  "patternProperties": {
+    "^.+$": {
+      "type": "object",
+      "description": "Overrides para um schema (ex.: AlunoRequestDTO)",
+      "patternProperties": {
+        "^.+$": {
+          "type": "object",
+          "properties": {
+            "x-ui": {
+              "type": "object",
+              "description": "Overrides x-ui para a propriedade",
+              "properties": {
+                "controlType": { "type": "string" },
+                "label": { "type": "string" },
+                "required": { "type": "boolean" },
+                "endpoint": { "type": "string" },
+                "valueField": { "type": "string" },
+                "displayField": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {},
+                      "label": { "type": "string" }
+                    },
+                    "required": ["value", "label"]
+                  }
+                }
+              },
+              "additionalProperties": true
+            },
+            "enumLabels": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "Rótulos por valor de enum"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+

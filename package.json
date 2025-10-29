@@ -1,0 +1,28 @@
+{
+  "name": "xui-extractor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extrator offline de x-ui a partir de OpenAPI (Cenário C) — CLI mínima",
+  "type": "module",
+  "bin": {
+    "xui-extractor": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test:aluno": "node src/cli.js --input ../../docs/xui-cenario-c/swagger/aluno.yaml --schema AlunoRequestDTO --out ./out --ui-map ./examples/ui-map.yaml --expand-refs --pretty",
+    "test:aluno:turma": "node src/cli.js --input ../../docs/xui-cenario-c/swagger/aluno-turma-serie.yaml --schema AlunoTurmaSerieRequestDTO --out ./out --ui-map ./examples/ui-map.yaml --expand-refs --pretty",
+    "test:aluno:flex": "node src/cli.js --input ../../docs/xui-cenario-c/swagger/aluno-flexfields.yaml --schema AlunoFlexfieldsRequestDTO --out ./out --ui-map ./examples/ui-map.yaml --expand-refs --pretty",
+    "test:pilots": "npm run -s test:aluno && npm run -s test:aluno:turma && npm run -s test:aluno:flex && node scripts/verify.js ./out",
+    "batch:requests": "node src/cli.js --glob ../../docs/xui-cenario-c/swagger/*.yaml --schema-pattern '.*RequestDTO$' --out ./out-batch --report ./out-batch/report.md --ui-map ./examples/ui-map.yaml --expand-refs --pretty --strict",
+    "batch:responses": "node src/cli.js --glob ../../docs/xui-cenario-c/swagger/*.yaml --schema-pattern '.*ResponseDTO$' --out ./out-batch --report ./out-batch/report-resp.md --ui-map ./examples/ui-map.yaml --expand-refs --pretty --strict",
+    "batch:all": "npm run -s batch:requests && npm run -s batch:responses",
+    "test:phaseA": "node tests/phase-a-verify.js"
+  },
+  "dependencies": {
+    "yaml": "^2.4.5",
+    "ajv": "^8.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

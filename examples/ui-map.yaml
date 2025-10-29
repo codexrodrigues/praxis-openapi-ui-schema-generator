@@ -1,0 +1,71 @@
+AlunoRequestDTO:
+  pessoaUuid:
+    x-ui:
+      controlType: select
+      endpoint: /gestao-pessoas/pessoas
+      valueField: uuid
+      displayField: nomeCompleto
+      label: Pessoa
+  serieUuid:
+    x-ui:
+      controlType: select
+      endpoint: /gestao-academica/series
+      valueField: uuid
+      displayField: nome
+      label: Série
+  tipoIngressoUuid:
+    x-ui:
+      controlType: select
+      endpoint: /gestao-academica/tipos-ingresso
+      valueField: uuid
+      displayField: descricao
+      label: Tipo de Ingresso
+  periodoLetivoIngressoUuid:
+    x-ui:
+      controlType: select
+      endpoint: /gestao-academica/periodos-letivos
+      valueField: uuid
+      displayField: nome
+      label: Período Letivo de Ingresso
+  unidadeFisicaUuid:
+    x-ui:
+      controlType: select
+      endpoint: /infra/unidades-fisicas
+      valueField: uuid
+      displayField: nome
+      label: Unidade Física
+  grupoAlunoUuid:
+    x-ui:
+      controlType: select
+      endpoint: /cadastros-basicos/grupos-alunos
+      valueField: uuid
+      displayField: descricao
+      label: Grupo do Aluno
+  instituicaoAnteriorUuid:
+    x-ui:
+      controlType: select
+      endpoint: /instituicoes
+      valueField: uuid
+      displayField: nomeFantasia
+      label: Instituição Anterior
+  creditoEducativo:
+    x-ui:
+      controlType: checkbox
+      options:
+        - { value: 'S', label: 'Sim' }
+        - { value: 'N', label: 'Não' }
+      label: Crédito Educativo
+  disciplinaOutraSerie:
+    x-ui:
+      controlType: checkbox
+      options:
+        - { value: 'S', label: 'Sim' }
+        - { value: 'N', label: 'Não' }
+      label: Disciplina de outra série
+  aprovado:
+    x-ui:
+      controlType: checkbox
+      options:
+        - { value: 'S', label: 'Sim' }
+        - { value: 'N', label: 'Não' }
+      label: Aprovado
