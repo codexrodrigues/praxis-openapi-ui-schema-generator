@@ -1,0 +1,523 @@
+openapi: 3.0.1
+info:
+  title: Matricula API
+  description: |
+    API REST para gerenciamento de matrículas de alunos com suporte a multi-tenancy.
+    
+    ## Características
+    - **Multi-tenant**: Isolamento por tenant via JWT token
+    - **Auditoria**: Controle automático de criação e modificação
+    - **Paginação**: Listagem com paginação e filtros
+    - **Validação**: Validações robustas de entrada
+    - **UUID**: Identificação externa segura
+    - **Relacionamentos**: Aluno, turma, subturmas, situação detalhe e grupo disciplina
+    - **Constraint**: Unique constraint (aluno + turma)
+    
+    ## Autenticação
+    Esta API requer autenticação via JWT Bearer token que contém as informações do tenant.
+  version: 1.0.0
+
+tags:
+  - name: Matricula
+    description: Operações relacionadas às matrículas de alunos
+
+paths:
+  /gestao-academica/matriculas:
+    post:
+      tags:
+        - Matricula
+      summary: Criar nova matrícula
+      description: Cria uma nova matrícula de aluno para o tenant especificado no token
+      operationId: criarMatricula
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatriculaRequestDTO'
+            examples:
+              matricula_simples:
+                summary: Exemplo Matrícula Simples
+                value:
+                  alunoUuid: 550e8400-e29b-41d4-a716-446655440000
+                  turmaUuid: 660e8400-e29b-41d4-a716-446655440001
+                  situacao: MATRICULADO
+                  cobrancaSeparada: N
+                  dataMatricula: '2025-02-01T08:00:00Z'
+                  numeroChamada: 15
+              matricula_completa:
+                summary: Exemplo Matrícula Completa
+                value:
+                  alunoUuid: 550e8400-e29b-41d4-a716-446655440000
+                  turmaUuid: 660e8400-e29b-41d4-a716-446655440001
+                  subturma1Uuid: 770e8400-e29b-41d4-a716-446655440002
+                  situacao: APROVADO
+                  conceitoFinal: A
+                  conceitoFinalNumerico: 85
+                  totalAulas: 60
+                  observacao: Excelente desempenho durante o semestre
+                  percentPresencaFinal: 92.5
+                  cobrancaSeparada: N
+                  situacaoDetalheUuid: 880e8400-e29b-41d4-a716-446655440003
+                  serieCalculo: 3
+                  dataMatricula: '2025-02-01T08:00:00Z'
+                  numeroChamada: 15
+                  grupoDisciplinaUuid: 990e8400-e29b-41d4-a716-446655440004
+                  tipoAprovacao: APROVADO_POR_MEDIA
+                  cumpriuGrupo: S
+      responses:
+        '201':
+          description: Matrícula criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatriculaResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags:
+        - Matricula
+      summary: Listar matrículas
+      description: Lista todas as matrículas do tenant com paginação e filtros
+      operationId: listarMatriculas
+      parameters:
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterMatricula'
+      responses:
+        '200':
+          description: Lista de matrículas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseMatricula'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gestao-academica/matriculas/{uuid}:
+    get:
+      tags:
+        - Matricula
+      summary: Buscar matrícula por UUID
+      description: Retorna uma matrícula específica pelo seu UUID
+      operationId: buscarMatriculaUuid
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Matrícula encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatriculaResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags:
+        - Matricula
+      summary: Atualizar matrícula
+      description: Atualiza uma matrícula existente
+      operationId: atualizarMatricula
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatriculaRequestDTO'
+            example:
+              alunoUuid: 550e8400-e29b-41d4-a716-446655440000
+              turmaUuid: 660e8400-e29b-41d4-a716-446655440001
+              situacao: APROVADO
+              conceitoFinal: B
+              conceitoFinalNumerico: 78
+              percentPresencaFinal: 90.0
+              cobrancaSeparada: N
+              tipoAprovacao: APROVADO_POR_MEDIA
+              observacao: Aluno demonstrou boa evolução - nota atualizada
+      responses:
+        '200':
+          description: Matrícula atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatriculaResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - Matricula
+      summary: Remover matrícula
+      description: Remove uma matrícula pelo UUID
+      operationId: removerMatricula
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '204':
+          description: Matrícula removida com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gestao-academica/matriculas/{uuid}/flexfields:
+    get:
+      tags:
+        - Matricula
+      summary: Buscar campos flexíveis de uma matrícula específica
+      description: Retorna os campos flexíveis de uma matrícula específica (relacionamento OneToOne)
+      operationId: listarFlexfieldsPorMatricula
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Campos flexíveis da matrícula
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatriculaFlexfieldsResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+           
+components:
+  parameters:
+    pfilterMatricula:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de matrículas.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por UUID do aluno (field: alunoUuid):
+            filter=alunoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por disciplina (field: disciplinaUuid):
+            filter=disciplinaUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por período letivo (field: periodoLetivoUuid):
+            filter=periodoLetivoUuid:660e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por UUID da turma (field: turmaUuid):
+            filter=turmaUuid:660e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por situação (field: situacao):
+            filter=situacao:MATRICULADO
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+
+
+  schemas:
+    MatriculaRequestDTO:
+      type: object
+      required:
+        - alunoUuid
+        - situacao
+        - cobrancaSeparada
+      properties:
+        alunoUuid:
+          type: string
+          format: uuid
+          description: UUID do aluno
+          example: 550e8400-e29b-41d4-a716-446655440000
+        turmaUuid:
+          type: string
+          format: uuid
+          description: UUID da turma
+          example: 660e8400-e29b-41d4-a716-446655440001
+        subturma1Uuid:
+          type: string
+          format: uuid
+          description: UUID da primeira subturma
+        subturma2Uuid:
+          type: string
+          format: uuid
+          description: UUID da segunda subturma
+        situacao:
+          type: string
+          minLength: 1
+          maxLength: 20
+          description: Situação da matrícula
+          example: MATRICULADO
+        conceitoFinal:
+          type: string
+          maxLength: 15
+          description: Conceito final (A, B, C, D, E, F)
+          example: A
+        conceitoFinalNumerico:
+          type: number
+          description: Conceito final numérico
+          example: 85
+        totalAulas:
+          type: integer
+          description: Total de aulas ministradas
+          example: 60
+        observacao:
+          type: string
+          maxLength: 2000
+          description: Observações sobre a matrícula
+        percentPresencaFinal:
+          type: number
+          description: Percentual de presença final
+          example: 92.5
+        cobrancaSeparada:
+          type: string
+          minLength: 1
+          maxLength: 1
+          description: Indica se possui cobrança separada (S/N)
+          example: N
+        situacaoDetalheUuid:
+          type: string
+          format: uuid
+          description: UUID da situação detalhe
+        serieCalculo:
+          type: integer
+          description: Série utilizada para cálculo
+          example: 3
+        dataMatricula:
+          type: string
+          format: date-time
+          description: Data e hora da matrícula
+          example: '2025-02-01T08:00:00Z'
+        numeroChamada:
+          type: integer
+          format: int64
+          description: Número de chamada do aluno na turma
+          example: 15
+        grupoDisciplinaUuid:
+          type: string
+          format: uuid
+          description: UUID do grupo de disciplina
+        dataReabertura:
+          type: string
+          format: date-time
+          description: Data de reabertura da matrícula
+        tipoAprovacao:
+          type: string
+          maxLength: 40
+          description: Tipo de aprovação do aluno
+          example: APROVADO_POR_MEDIA
+        cumpriuGrupo:
+          type: string
+          maxLength: 1
+          description: Se cumpriu requisitos do grupo (S/N)
+          example: S
+      example:
+        alunoUuid: 550e8400-e29b-41d4-a716-446655440000
+        turmaUuid: 660e8400-e29b-41d4-a716-446655440001
+        situacao: MATRICULADO
+        cobrancaSeparada: N
+        dataMatricula: '2025-02-01T08:00:00Z'
+        numeroChamada: 15
+
+    MatriculaResponseDTO:
+      allOf:
+        - $ref: '#/components/schemas/RegisterDefaultProperties'
+        - type: object
+          properties:
+            aluno:
+              $ref: '#/components/schemas/AlunoResumoDTO'
+            turma:
+              $ref: '#/components/schemas/TurmaResumoDTO'
+            subturma1:
+              $ref: '#/components/schemas/TurmaResumoDTO'
+            subturma2:
+              $ref: '#/components/schemas/TurmaResumoDTO'
+            situacao:
+              type: string
+              maxLength: 20
+              description: Situação da matrícula
+              example: MATRICULADO
+            conceitoFinal:
+              type: string
+              maxLength: 15
+              description: Conceito final (A, B, C, D, E, F)
+              example: A
+            conceitoFinalNumerico:
+              type: number
+              description: Conceito final numérico
+              example: 85
+            totalAulas:
+              type: integer
+              description: Total de aulas ministradas
+              example: 60
+            observacao:
+              type: string
+              maxLength: 2000
+              description: Observações sobre a matrícula
+            percentPresencaFinal:
+              type: number
+              description: Percentual de presença final
+              example: 92.5
+            cobrancaSeparada:
+              type: string
+              maxLength: 1
+              description: Indica se possui cobrança separada (S/N)
+              example: N
+            situacaoDetalhe:
+              $ref: '#/components/schemas/SituacaoDetalheMatriculaResumoDTO'
+            serieCalculo:
+              type: integer
+              description: Série utilizada para cálculo
+              example: 3
+            dataMatricula:
+              type: string
+              format: date-time
+              description: Data e hora da matrícula
+              example: '2025-02-01T08:00:00Z'
+            numeroChamada:
+              type: integer
+              format: int64
+              description: Número de chamada do aluno na turma
+              example: 15
+            grupoDisciplina:
+              $ref: '#/components/schemas/GrupoDisciplinaResumoDTO'
+            dataReabertura:
+              type: string
+              format: date-time
+              description: Data de reabertura da matrícula
+            tipoAprovacao:
+              type: string
+              maxLength: 40
+              description: Tipo de aprovação do aluno
+              example: APROVADO_POR_MEDIA
+            cumpriuGrupo:
+              type: string
+              maxLength: 1
+              description: Se cumpriu requisitos do grupo (S/N)
+              example: S
+      example:
+        uuid: 990e8400-e29b-41d4-a716-446655440004
+        aluno:
+          uuid: 550e8400-e29b-41d4-a716-446655440000
+          matricula: ALU2025001
+          nome: Maria Santos Silva
+        turma:
+          uuid: 660e8400-e29b-41d4-a716-446655440001
+          codigo: TURMA2025A
+          nome: Cálculo I - Turma A
+        situacao: APROVADO
+        conceitoFinal: A
+        conceitoFinalNumerico: 85
+        totalAulas: 60
+        observacao: Excelente desempenho durante o semestre
+        percentPresencaFinal: 92.5
+        cobrancaSeparada: N
+        situacaoDetalhe:
+          uuid: 880e8400-e29b-41d4-a716-446655440003
+          situacaoDetalhe: APROVADO_MEDIA
+          situacaoLyceum: APROVADO
+        serieCalculo: 3
+        dataMatricula: '2025-02-01T08:00:00Z'
+        numeroChamada: 15
+        grupoDisciplina:
+          uuid: 990e8400-e29b-41d4-a716-446655440004
+          codigo: GRUP001
+          nome: Ciências Exatas
+        tipoAprovacao: APROVADO_POR_MEDIA
+        cumpriuGrupo: S
+        cadastradoPor: user@example.com
+        dataCadastro: '2025-02-01T08:00:00Z'
+        alteradoPor: user@example.com
+        dataAlteracao: '2025-06-15T16:30:00Z'
+
+    PageResponseMatricula:
+      allOf:
+        - $ref: '#/components/schemas/PageDefaultProperties'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/MatriculaResponseDTO'
+              description: Lista de matrículas da página atual
+      example:
+        content:
+          - uuid: 990e8400-e29b-41d4-a716-446655440004
+            aluno:
+              uuid: 550e8400-e29b-41d4-a716-446655440000
+              matricula: ALU2025001
+              nome: Maria Santos Silva
+            turma:
+              uuid: 660e8400-e29b-41d4-a716-446655440001
+              codigo: TURMA2025A
+              nome: Cálculo I - Turma A
+            situacao: APROVADO
+            conceitoFinal: A
+            cobrancaSeparada: N
+            dataMatricula: '2025-02-01T08:00:00Z'
+            numeroChamada: 15
+            cadastradoPor: user@example.com
+            dataCadastro: '2025-02-01T08:00:00Z'
+            alteradoPor: user@example.com
+            dataAlteracao: '2025-06-15T16:30:00Z'
+        page: 0
+        size: 20
+        totalPages: 1
+        totalElements: 1
+
+
+
+    

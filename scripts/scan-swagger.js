@@ -3,6 +3,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 
+function parseArgs(argv) {
+  const args = { _: [] };
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const [k, v] = a.split('=');
+      const key = k.replace(/^--/, '');
+      if (typeof v !== 'undefined') args[key] = v;
+      else {
+        const next = argv[i + 1];
+        if (next && !next.startsWith('--')) { args[key] = next; i++; }
+        else args[key] = true;
+      }
+    } else {
+      args._.push(a);
+    }
+  }
+  return args;
+}
+
 function loadDoc(p) {
   const raw = fs.readFileSync(p, 'utf8');
   const ext = path.extname(p).toLowerCase();
@@ -42,8 +62,10 @@ function scanFile(p) {
 }
 
 function main() {
-  const baseDir = path.resolve(process.argv[2] || 'docs/xui-cenario-c/swagger');
-  const outPath = path.resolve(process.argv[3] || 'docs/xui-cenario-c/09-scan-swagger-padroes.md');
+  const args = parseArgs(process.argv);
+  const envBase = process.env.PRAXIS_DOCS_DIR;
+  const baseDir = path.resolve(args['base-dir'] || args.b || args._[0] || envBase || 'docs/xui-cenario-c/swagger');
+  const outPath = path.resolve(args.out || args.o || args._[1] || 'docs/xui-cenario-c/09-scan-swagger-padroes.md');
   const files = fs.readdirSync(baseDir).filter(f => /\.(ya?ml|json)$/i.test(f)).map(f => path.join(baseDir, f));
   const lines = [];
   lines.push(`# Varredura de Padrões — Swagger`);
@@ -67,4 +89,3 @@ function main() {
 }
 
 main();
-

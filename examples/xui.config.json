@@ -1,0 +1,10 @@
+{
+  "input": "docs/xui-cenario-c/swagger/matricula.yaml",
+  "schema": "MatriculaRequestDTO",
+  "out": "./out",
+  "expand-refs": true,
+  "pretty": true,
+  "resource-map": "./examples/resource-map.example.json",
+  "ui-map": "./examples/ui-map.yaml"
+}
+

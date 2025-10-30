@@ -1,0 +1,518 @@
+openapi: 3.0.1
+info:
+  title: Aluno Flexfields API
+  description: |
+    API REST para gerenciamento de campos flexíveis de alunos com suporte a multi-tenancy.
+    
+    ## Características
+    - **Multi-tenant**: Isolamento por tenant via JWT token
+    - **Auditoria**: Controle automático de criação e modificação
+    - **Paginação**: Listagem com paginação e filtros
+    - **Validação**: Validações robustas de entrada
+    - **UUID**: Identificação externa segura
+    - **Relacionamento OneToOne**: Vinculação única com aluno
+    - **40 Campos Flexíveis**: Campos customizáveis para informações específicas
+    
+    ## Funcionalidades
+    - Campos flexíveis de até 2000 caracteres cada
+    - Gestão independente dos campos do aluno principal
+    - Busca e atualização por UUID do aluno
+    
+    ## Autenticação
+    Esta API requer autenticação via JWT Bearer token que contém as informações do tenant.
+  version: 1.0.0
+
+tags:
+  - name: AlunoFlexfields
+    description: Operações relacionadas aos campos flexíveis de alunos
+
+paths:
+  /gestao-pessoas/alunos-flexfields:
+    post:
+      tags:
+        - AlunoFlexfields
+      summary: Criar campos flexíveis para aluno
+      description: Cria novos campos flexíveis para um aluno específico
+      operationId: criarAlunoFlexfields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoFlexfieldsRequestDTO'
+            example:
+              alunoUuid: 550e8400-e29b-41d4-a716-446655440000
+              flexField01: "Informações médicas especiais"
+              flexField02: "Observações sobre alimentação"
+              flexField03: "Contato de emergência adicional"
+              flexField04: "Medicamentos em uso"
+              flexField05: "Alergias conhecidas"
+      responses:
+        '201':
+          description: Campos flexíveis criados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoFlexfieldsResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gestao-pessoas/alunos-flexfields/{uuid}:
+    get:
+      tags:
+        - AlunoFlexfields
+      summary: Buscar campos flexíveis por UUID
+      description: Retorna os campos flexíveis específicos pelo UUID
+      operationId: buscarAlunoFlexfields
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Campos flexíveis encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoFlexfieldsResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags:
+        - AlunoFlexfields
+      summary: Atualizar campos flexíveis
+      description: Atualiza os campos flexíveis existentes
+      operationId: atualizarAlunoFlexfields
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoFlexfieldsRequestDTO'
+            example:
+              flexField01: "Informações médicas atualizadas"
+              flexField02: "Nova observação sobre alimentação"
+              flexField06: "Campo adicional preenchido"
+      responses:
+        '200':
+          description: Campos flexíveis atualizados com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoFlexfieldsResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - AlunoFlexfields
+      summary: Remover campos flexíveis
+      description: Remove os campos flexíveis pelo UUID
+      operationId: removerAlunoFlexfields
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '204':
+          description: Campos flexíveis removidos com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    pfilterAlunoFlexfields:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de campos flexíveis de alunos.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por UUID do aluno (field: alunoUuid):
+            filter=alunoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por conteúdo dos campos flexíveis (field: flexField01, flexField02, etc.):
+            filter=flexField01;médico
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+
+  schemas:
+    AlunoFlexfieldsRequestDTO:
+      type: object
+      required:
+        - alunoUuid
+      properties:
+        alunoUuid:
+          type: string
+          format: uuid
+          description: UUID do aluno vinculado
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        flexField01:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 01
+        flexField02:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 02
+        flexField03:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 03
+        flexField04:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 04
+        flexField05:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 05
+        flexField06:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 06
+        flexField07:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 07
+        flexField08:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 08
+        flexField09:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 09
+        flexField10:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 10
+        flexField11:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 11
+        flexField12:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 12
+        flexField13:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 13
+        flexField14:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 14
+        flexField15:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 15
+        flexField16:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 16
+        flexField17:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 17
+        flexField18:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 18
+        flexField19:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 19
+        flexField20:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 20
+        flexField21:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 21
+        flexField22:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 22
+        flexField23:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 23
+        flexField24:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 24
+        flexField25:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 25
+        flexField26:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 26
+        flexField27:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 27
+        flexField28:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 28
+        flexField29:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 29
+        flexField30:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 30
+        flexField31:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 31
+        flexField32:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 32
+        flexField33:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 33
+        flexField34:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 34
+        flexField35:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 35
+        flexField36:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 36
+        flexField37:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 37
+        flexField38:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 38
+        flexField39:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 39
+        flexField40:
+          type: string
+          maxLength: 2000
+          description: Campo flexível 40
+
+    AlunoFlexfieldsResponseDTO:
+      allOf:
+        - $ref: '#/components/schemas/RegisterDefaultProperties'
+        - type: object
+          properties:
+            aluno:
+              $ref: '#/components/schemas/AlunoResumoDTO'
+            flexField01:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 01
+            flexField02:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 02
+            flexField03:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 03
+            flexField04:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 04
+            flexField05:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 05
+            flexField06:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 06
+            flexField07:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 07
+            flexField08:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 08
+            flexField09:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 09
+            flexField10:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 10
+            flexField11:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 11
+            flexField12:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 12
+            flexField13:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 13
+            flexField14:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 14
+            flexField15:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 15
+            flexField16:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 16
+            flexField17:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 17
+            flexField18:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 18
+            flexField19:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 19
+            flexField20:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 20
+            flexField21:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 21
+            flexField22:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 22
+            flexField23:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 23
+            flexField24:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 24
+            flexField25:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 25
+            flexField26:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 26
+            flexField27:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 27
+            flexField28:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 28
+            flexField29:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 29
+            flexField30:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 30
+            flexField31:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 31
+            flexField32:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 32
+            flexField33:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 33
+            flexField34:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 34
+            flexField35:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 35
+            flexField36:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 36
+            flexField37:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 37
+            flexField38:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 38
+            flexField39:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 39
+            flexField40:
+              type: string
+              maxLength: 2000
+              description: Campo flexível 40

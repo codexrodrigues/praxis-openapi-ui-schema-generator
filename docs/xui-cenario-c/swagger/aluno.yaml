@@ -1,0 +1,397 @@
+openapi: 3.0.1
+info:
+  title: Aluno API
+  description: |
+    API REST para gerenciamento de alunos com suporte a multi-tenancy.
+    
+    ## Características
+    - **Multi-tenant**: Isolamento por tenant via JWT token
+    - **Auditoria**: Controle automático de criação e modificação
+    - **Paginação**: Listagem com paginação e filtros
+    - **Validação**: Validações robustas de entrada
+    - **UUID**: Identificação externa segura
+    - **Relacionamentos**: Vinculação com pessoa, série, tipo ingresso, etc.
+    
+    ## Autenticação
+    Esta API requer autenticação via JWT Bearer token que contém as informações do tenant.
+  version: 1.0.0
+
+tags:
+  - name: Aluno
+    description: Operações relacionadas aos alunos
+
+paths:
+  /gestao-pessoas/alunos:
+    post:
+      tags:
+        - Aluno
+      summary: Criar novo aluno
+      description: Cria um novo aluno para o tenant especificado no token
+      operationId: criarAluno
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoRequestDTO'
+      responses:
+        '201':
+          description: Aluno criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags:
+        - Aluno
+      summary: Listar alunos
+      description: Lista todos os alunos do tenant com paginação e filtros
+      operationId: listarAlunos
+      parameters:
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterAluno'
+      responses:
+        '200':
+          description: Lista de alunos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseAluno'
+
+  /gestao-pessoas/alunos/{uuid}:
+    get:
+      tags:
+        - Aluno
+      summary: Buscar aluno por UUID
+      description: Retorna um aluno específico pelo seu UUID
+      operationId: buscarAluno
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Aluno encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoResponseDTO'
+
+    put:
+      tags:
+        - Aluno
+      summary: Atualizar aluno
+      description: Atualiza um aluno existente
+      operationId: atualizarAluno
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoRequestDTO'
+      responses:
+        '200':
+          description: Aluno atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoResponseDTO'
+
+    delete:
+      tags:
+        - Aluno
+      summary: Remover aluno
+      description: Remove um aluno pelo UUID
+      operationId: removerAluno
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '204':
+          description: Aluno removido com sucesso
+
+  /gestao-pessoas/alunos/{uuid}/flexfields:
+    get:
+      tags:
+        - Aluno
+      summary: Buscar campos flexíveis de um aluno específico
+      description: Retorna os campos flexíveis de um aluno específico (relacionamento OneToOne)
+      operationId: listarFlexfieldsPorAluno
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Campos flexíveis do aluno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoFlexfieldsResponseDTO'
+
+components:
+  parameters:
+    pfilterAluno:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de alunos.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por registro do aluno (field: registro):
+            filter=registro:20241001
+
+          - Filtro por nome completo (field: nomeCompleto):
+            filter=nomeCompleto;João
+
+          - Filtro por situação (field: situacao):
+            filter=situacao:ATIVO
+
+          - Filtro por curso (field: cursoUuid):
+            filter=cursoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por turno (field: turnoUuid):
+            filter=turnoUuid:660e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por currículo (field: curriculoUuid):
+            filter=curriculoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por série UUID (field: serieUuid):
+            filter=serieUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por unidade de ensino (field: unidadeEnsinoUuid):
+            filter=unidadeEnsinoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por unidade fisica (field: unidadeFisicaUuid):
+            filter=unidadeFisicaUuid:550e8400-e29b-41d4-a716-446655440000
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+
+  schemas:
+    AlunoRequestDTO:
+      type: object
+      required:
+        - registro
+        - nomeCompleto
+        - pessoaUuid
+        - serieUuid
+        - situacao
+        - tipoIngressoUuid
+        - periodoLetivoIngressoUuid
+      properties:
+        registro:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Registro único do aluno
+          example: "20241001"
+        nomeCompleto:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Nome completo do aluno
+          example: "João Silva Santos"
+        pessoaUuid:
+          type: string
+          format: uuid
+          description: UUID da pessoa vinculada
+        serieUuid:
+          type: string
+          format: uuid
+          description: UUID da série
+        turmaPreferencial:
+          type: string
+          maxLength: 50
+          description: Turma preferencial do aluno
+        situacao:
+          type: string
+          maxLength: 20
+          description: Situação do aluno
+          example: "ATIVO"
+        tipoIngressoUuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de ingresso
+        periodoLetivoIngressoUuid:
+          type: string
+          format: uuid
+          description: UUID do período letivo de ingresso
+        dataIngresso:
+          type: string
+          format: date-time
+          description: Data de ingresso do aluno
+        unidadeFisicaUuid:
+          type: string
+          format: uuid
+          description: UUID da unidade física
+        anoConclusaoEnsinoMedio:
+          type: integer
+          description: Ano de conclusão do ensino médio
+        cidadeConclusaoEnsinoMedio:
+          type: string
+          maxLength: 100
+          description: Cidade de conclusão do ensino médio
+        paisConclusaoEnsinoMedio:
+          type: string
+          maxLength: 100
+          description: País de conclusão do ensino médio
+        tipoEscolaConclusaoEnsinoMedio:
+          type: string
+          maxLength: 50
+          description: Tipo de escola de conclusão do ensino médio
+        cursoAnterior:
+          type: string
+          maxLength: 200
+          description: Curso anterior do aluno
+        instituicaoAnteriorUuid:
+          type: string
+          format: uuid
+          description: UUID da instituição anterior
+        creditoEducativo:
+          type: string
+          maxLength: 1
+          description: Indica se possui crédito educativo (S/N)
+        grupoAlunoUuid:
+          type: string
+          format: uuid
+          description: UUID do grupo do aluno
+        disciplinaOutraSerie:
+          type: string
+          maxLength: 1
+          description: Indica se cursa disciplina de outra série (S/N)
+        alunoAnteriorUuid:
+          type: string
+          format: uuid
+          description: UUID do aluno anterior (para casos de transferência)
+        aprovado:
+          type: string
+          maxLength: 1
+          description: Indica se foi aprovado (S/N)
+        codigoCartao:
+          type: string
+          maxLength: 50
+          description: Código do cartão do aluno
+        numeroChamada:
+          type: integer
+          description: Número de chamada do aluno
+        creditos:
+          type: integer
+          description: Quantidade de créditos
+        observacaoFinanceira:
+          type: string
+          description: Observação financeira
+        representanteTurma:
+          type: string
+          maxLength: 1
+          description: Indica se é representante de turma (S/N)
+        tipoAluno:
+          type: string
+          maxLength: 50
+          description: Tipo do aluno
+        classificacao:
+          type: string
+          maxLength: 50
+          description: Classificação do aluno
+        distanciaUnidade:
+          type: number
+          format: double
+          description: Distância até a unidade
+
+    AlunoResponseDTO:
+      allOf:
+        - $ref: '#/components/schemas/RegisterDefaultProperties'
+        - type: object
+          properties:
+            registro:
+              type: string
+              description: Registro único do aluno
+            nomeCompleto:
+              type: string
+              description: Nome completo do aluno
+            pessoa:
+              $ref: '#/components/schemas/PessoaResumoDTO'
+            serie:
+              $ref: '#/components/schemas/SerieResumoDTO'
+            turmaPreferencial:
+              type: string
+              description: Turma preferencial do aluno
+            situacao:
+              type: string
+              description: Situação do aluno
+            tipoIngresso:
+              $ref: '#/components/schemas/TipoIngressoResumoDTO'
+            periodoLetivoIngresso:
+              $ref: '#/components/schemas/PeriodoLetivoResumoDTO'
+            dataIngresso:
+              type: string
+              format: date-time
+              description: Data de ingresso do aluno
+            unidadeFisica:
+              $ref: '#/components/schemas/UnidadeFisicaResumoDTO'
+            anoConclusaoEnsinoMedio:
+              type: integer
+            cidadeConclusaoEnsinoMedio:
+              type: string
+            paisConclusaoEnsinoMedio:
+              type: string
+            tipoEscolaConclusaoEnsinoMedio:
+              type: string
+            cursoAnterior:
+              type: string
+            instituicaoAnterior:
+              $ref: '#/components/schemas/InstituicaoResumoDTO'
+            creditoEducativo:
+              type: string
+            grupoAluno:
+              $ref: '#/components/schemas/GrupoAlunoResumoDTO'
+            disciplinaOutraSerie:
+              type: string
+            alunoAnterior:
+              $ref: '#/components/schemas/AlunoResumoDTO'
+            aprovado:
+              type: string
+            codigoCartao:
+              type: string
+            numeroChamada:
+              type: integer
+            creditos:
+              type: integer
+            observacaoFinanceira:
+              type: string
+            representanteTurma:
+              type: string
+            tipoAluno:
+              type: string
+            classificacao:
+              type: string
+            distanciaUnidade:
+              type: number
+              format: double
+
+    PageResponseAluno:
+      allOf:
+        - $ref: '#/components/schemas/PageDefaultProperties'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlunoResponseDTO'

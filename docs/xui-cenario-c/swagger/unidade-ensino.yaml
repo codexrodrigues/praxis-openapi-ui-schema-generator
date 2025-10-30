@@ -1,0 +1,637 @@
+openapi: 3.0.1
+info:
+  title: UnidadeEnsino API
+  description: |
+    API REST para gerenciamento de unidades de ensino com suporte a multi-tenancy.
+    
+    ## Características
+    - **Multi-tenant**: Isolamento por tenant via JWT token
+    - **Auditoria**: Controle automático de criação e modificação
+    - **Paginação**: Listagem com paginação e filtros
+    - **Validação**: Validações robustas de entrada
+    - **UUID**: Identificação externa segura
+    - **Relacionamentos**: Vinculação com instituição
+    
+    ## Autenticação
+    Esta API requer autenticação via JWT Bearer token que contém as informações do tenant.
+  version: 1.0.0
+
+tags:
+  - name: UnidadeEnsino
+    description: Operações relacionadas às unidades de ensino
+
+paths:
+  /estrutura-institucional/unidades-ensino:
+    post:
+      tags:
+        - UnidadeEnsino
+      summary: Criar nova unidade de ensino
+      description: Cria uma nova unidade de ensino para o tenant especificado no token
+      operationId: criarUnidadeEnsino
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnidadeEnsinoRequestDTO'
+            examples:
+              campus:
+                summary: Exemplo Campus
+                value:
+                  codigo: CAM001
+                  nomeCompleto: Campus Central da Universidade
+                  nomeAbreviado: Campus Central
+                  mnemonico: CC
+                  codigoInep: 123456789012345
+                  utilizaTurmaPrefMatricula: true
+                  banco: 341
+                  agencia: 1234-5
+                  conta: 123456-7
+                  titular: Universidade Federal de Tecnologia
+              polo:
+                summary: Exemplo Polo
+                value:
+                  codigo: POL001
+                  nomeCompleto: Polo de Educação a Distância
+                  nomeAbreviado: Polo EAD
+                  utilizaTurmaPrefMatricula: false
+      responses:
+        '201':
+          description: Unidade de ensino criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnidadeEnsinoResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar unidades de ensino
+      description: Lista todas as unidades de ensino do tenant com paginação e filtros
+      operationId: listarUnidadesEnsino
+      parameters:
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterUnidadeEnsino'
+      responses:
+        '200':
+          description: Lista de unidades de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsino'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Buscar unidade de ensino por UUID
+      description: Retorna uma unidade de ensino específica pelo seu UUID
+      operationId: buscarUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Unidade de ensino encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnidadeEnsinoResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+    put:
+      tags:
+        - UnidadeEnsino
+      summary: Atualizar unidade de ensino
+      description: Atualiza uma unidade de ensino existente
+      operationId: atualizarUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnidadeEnsinoRequestDTO'
+            example:
+              codigo: CAM001
+              nomeCompleto: Campus Central da Universidade Atualizado
+              nomeAbreviado: Campus Central
+              mnemonico: CC
+              codigoInep: 123456789012345
+              utilizaTurmaPrefMatricula: true
+              banco: 341
+              agencia: 1234-5
+              conta: 123456-7
+              titular: Universidade Federal de Tecnologia
+      responses:
+        '200':
+          description: Unidade de ensino atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnidadeEnsinoResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+    delete:
+      tags:
+        - UnidadeEnsino
+      summary: Remover unidade de ensino
+      description: Remove uma unidade de ensino pelo UUID
+      operationId: removerUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '204':
+          description: Unidade de ensino removida com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/departamentos:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar departamentos de uma unidade de ensino específica
+      description: Lista todos os departamentos de uma unidade de ensino específica
+      operationId: listarDepartamentosUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterUnidadeEnsinoDepto'
+      responses:
+        '200':
+          description: Lista de departamentos da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsinoDepto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/flexfields:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar campos flexíveis de uma unidade de ensino específica
+      description: Retorna os campos flexíveis de uma unidade de ensino específica
+      operationId: listarFlexfieldsUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Campos flexíveis da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnidadeEnsinoFlexfieldsResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/contatos-eletronicos:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar contatos eletrônicos de uma unidade de ensino específica
+      description: Lista todos os contatos eletrônicos de uma unidade de ensino específica
+      operationId: listarContatosEletronicosUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterprincipal'
+      responses:
+        '200':
+          description: Lista de contatos eletrônicos da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsinoContatoEletronico'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/telefones:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar telefones de uma unidade de ensino específica
+      description: Lista todos os telefones de uma unidade de ensino específica
+      operationId: listarTelefonesUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterprincipal'
+      responses:
+        '200':
+          description: Lista de telefones da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsinoTelefone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/enderecos:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar endereços de uma unidade de ensino específica
+      description: Lista todos os endereços de uma unidade de ensino específica
+      operationId: listarEnderecosUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterprincipal'
+      responses:
+        '200':
+          description: Lista de endereços da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsinoEndereco'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+  /estrutura-institucional/unidades-ensino/{uuid}/documentos:
+    get:
+      tags:
+        - UnidadeEnsino
+      summary: Listar documentos de uma unidade de ensino específica
+      description: Lista todos os documentos de uma unidade de ensino específica
+      operationId: listarDocumentosUnidadeEnsino
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterUnidadeEnsinoDocumento'
+      responses:
+        '200':
+          description: Lista de documentos da unidade de ensino
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseUnidadeEnsinoDocumento'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      x-lyceumx-visibility:
+        visibility: 'public'
+
+components:
+  parameters:
+    pfilterUnidadeEnsino:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de unidades de ensino.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por código da unidade de ensino (field: codigo):
+            filter=codigo:CAM001
+
+          - Filtro por nome completo da unidade de ensino (field: nomeCompleto):
+            filter=nomeCompleto;Campus
+
+          - Filtro por utilização de turma de preferência na matrícula (field: utilizaTurmaPrefMatricula):
+            filter=utilizaTurmaPrefMatricula:true
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+    pfilterUnidadeEnsinoDocumento:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de unidades de ensino.
+        
+        Filtros disponíveis:
+        
+          Operadores: (:) igual (;) like
+        
+          - Filtro por UUID do tipo documento da unidade de ensino (field: tipoDocumentoUuid):
+            filter=tipoDocumentoUuid:660e8400-e29b-41d4-a716-446655440001
+        
+          - Filtro por valor da unidade ensino documento (field: valor):
+            filter=valor;Campus
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+    pfilterUnidadeEnsinoDepto:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de unidades de ensino.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por código do departamento (field: codigo):
+            filter=codigo:CAM001
+
+          - Filtro por descricao do departamento (field: descricao):
+            filter=nomeCompleto;Campus
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+  schemas:
+    UnidadeEnsinoRequestDTO:
+      type: object
+      required:
+        - codigo
+        - nomeCompleto
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 20
+          description: Código único da unidade de ensino
+          example: CAM001
+        nomeCompleto:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Nome completo da unidade de ensino
+          example: Campus Central da Universidade
+        nomeAbreviado:
+          type: string
+          maxLength: 50
+          description: Nome abreviado da unidade de ensino
+          example: Campus Central
+        mnemonico:
+          type: string
+          maxLength: 2
+          description: Mnemônico da unidade de ensino
+          example: CC
+        codigoInep:
+          type: string
+          maxLength: 20
+          description: Código INEP da unidade de ensino
+          example: 123456789012345
+        utilizaTurmaPrefMatricula:
+          type: boolean
+          description: Indica se utiliza turma de preferência na matrícula
+          example: true
+        banco:
+          type: integer
+          minimum: 1
+          maximum: 99999
+          description: Código do banco
+          example: 341
+        agencia:
+          type: string
+          maxLength: 15
+          description: Número da agência
+          example: 1234-5
+        conta:
+          type: string
+          maxLength: 15
+          description: Número da conta
+          example: 123456-7
+        titular:
+          type: string
+          maxLength: 50
+          description: Nome do titular da conta
+          example: Universidade Federal de Tecnologia
+      example:
+        codigo: CAM001
+        nomeCompleto: Campus Central da Universidade
+        nomeAbreviado: Campus Central
+        mnemonico: CC
+        codigoInep: 123456789012345
+        utilizaTurmaPrefMatricula: true
+        banco: 341
+        agencia: 1234-5
+        conta: 123456-7
+        titular: Universidade Federal de Tecnologia
+    UnidadeEnsinoResponseDTO:
+      allOf:
+        - $ref: '#/components/schemas/RegisterDefaultProperties'
+        - type: object
+          properties:
+            codigo:
+              type: string
+              maxLength: 20
+              description: Código único da unidade de ensino
+              example: CAM001
+            nomeCompleto:
+              type: string
+              maxLength: 100
+              description: Nome completo da unidade de ensino
+              example: Campus Central da Universidade
+            nomeAbreviado:
+              type: string
+              maxLength: 50
+              description: Nome abreviado da unidade de ensino
+              example: Campus Central
+            mnemonico:
+              type: string
+              maxLength: 2
+              description: Mnemônico da unidade de ensino
+              example: CC
+            codigoInep:
+              type: string
+              maxLength: 20
+              description: Código INEP da unidade de ensino
+              example: 123456789012345
+            utilizaTurmaPrefMatricula:
+              type: boolean
+              description: Indica se utiliza turma de preferência na matrícula
+              example: true
+            banco:
+              type: integer
+              description: Código do banco
+              example: 341
+            agencia:
+              type: string
+              maxLength: 15
+              description: Número da agência
+              example: 1234-5
+            conta:
+              type: string
+              maxLength: 15
+              description: Número da conta
+              example: 123456-7
+            titular:
+              type: string
+              maxLength: 50
+              description: Nome do titular da conta
+              example: Universidade Federal de Tecnologia
+      example:
+        uuid: 550e8400-e29b-41d4-a716-446655440000
+        codigo: CAM001
+        nomeCompleto: Campus Central da Universidade
+        nomeAbreviado: Campus Central
+        mnemonico: CC
+        codigoInep: 123456789012345
+        utilizaTurmaPrefMatricula: true
+        banco: 341
+        agencia: 1234-5
+        conta: 123456-7
+        titular: Universidade Federal de Tecnologia
+        cadastradoPor: user@example.com
+        dataCadastro: '2025-07-14T10:30:00Z'
+        alteradoPor: user@example.com
+        dataAlteracao: '2025-07-14T10:30:00Z'
+
+    PageResponseUnidadeEnsino:
+      allOf:
+        - $ref: '#/components/schemas/PageDefaultProperties'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/UnidadeEnsinoResponseDTO'
+              description: Lista de unidades de ensino da página atual
+      example:
+        content:
+          - uuid: 550e8400-e29b-41d4-a716-446655440000
+            codigo: CAM001
+            nomeCompleto: Campus Central da Universidade
+            nomeAbreviado: Campus Central
+            mnemonico: CC
+            utilizaTurmaPrefMatricula: true
+            cadastradoPor: user@example.com
+            dataCadastro: '2025-07-14T10:30:00Z'
+            alteradoPor: user@example.com
+            dataAlteracao: '2025-07-14T10:30:00Z'
+        page: 0
+        size: 20
+        totalPages: 1
+        totalElements: 1

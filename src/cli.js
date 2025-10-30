@@ -8,8 +8,9 @@ import { resolveSchemaDeep } from './resolveSchema.js';
 import YAML from 'yaml';
 import { mergeWithUiMap } from './uiMapMerge.js';
 import { lintUiMapForSchema } from './uiMapLint.js';
-import Ajv from 'ajv';
+import Ajv from 'ajv/dist/2020.js';
 import { computeSchemaHash, computeFileHash, buildManifestEntry, buildManifest, compareManifests } from './hashArtifacts.js';
+import { applyResourceMap } from './resourceMap.js';
 
 const sharedSchemasCache = new Map();
 
@@ -35,6 +36,25 @@ function parseArgs(argv) {
     }
   }
   return args;
+}
+
+function firstDefined(...values) {
+  for (const v of values) {
+    if (typeof v !== 'undefined') return v;
+  }
+  return undefined;
+}
+
+function loadConfigMaybe(p) {
+  if (!p) return null;
+  try {
+    const raw = fs.readFileSync(p, 'utf8');
+    const ext = path.extname(p).toLowerCase();
+    return (ext === '.yaml' || ext === '.yml') ? YAML.parse(raw) : JSON.parse(raw);
+  } catch (e) {
+    console.warn(`[config] Falha ao carregar '${p}': ${e?.message || e}`);
+    return null;
+  }
 }
 
 function loadOpenApi(filePath) {
@@ -303,22 +323,25 @@ function buildEndpointsIndex(entries) {
 function main() {
   const args = parseArgs(process.argv);
   const positionalArgs = Array.isArray(args._) ? args._ : [];
-  const input = args.input || args.i;
-  const schemaName = args.schema || args.s;
-  const outDir = args.out || './out';
-  const pretty = !!args.pretty;
-  const uiMapPath = args['ui-map'] || args.uiMap;
-  const expandRefs = !!args['expand-refs'];
-  const pathArg = args.path;
-  const operationArg = (args.operation || '').toLowerCase();
-  const schemaTypeArg = (args['schema-type'] || args.schemaType || 'response').toLowerCase();
-  const globArg = args.glob;
-  const schemaPattern = args['schema-pattern'];
-  const reportPath = args.report;
-  const manifestPath = args.manifest;
-  const baselineManifestPath = args['baseline-manifest'] || args['compare-manifest'] || null;
-  const strict = !!args.strict;
-  const uiMapSchemaPath = args['ui-map-schema'] || path.join(path.dirname(new URL(import.meta.url).pathname), '../examples/ui-map.schema.json');
+  const configPath = args.config || args.c;
+  const config = loadConfigMaybe(configPath);
+  const input = firstDefined(args.input, args.i, config?.input);
+  const schemaName = firstDefined(args.schema, args.s, config?.schema);
+  const outDir = firstDefined(args.out, config?.out, './out');
+  const pretty = !!firstDefined(args.pretty, config?.pretty, false);
+  const uiMapPath = firstDefined(args['ui-map'], args.uiMap, config?.['ui-map'], config?.uiMap);
+  const resourceMapPath = firstDefined(args['resource-map'], args.resourceMap, config?.['resource-map'], config?.resourceMap);
+  const expandRefs = !!firstDefined(args['expand-refs'], config?.['expand-refs'], config?.expandRefs, false);
+  const pathArg = firstDefined(args.path, config?.path);
+  const operationArg = String(firstDefined(args.operation, config?.operation, '') || '').toLowerCase();
+  const schemaTypeArg = String(firstDefined(args['schema-type'], args.schemaType, config?.['schema-type'], config?.schemaType, 'response') || 'response').toLowerCase();
+  const globArg = firstDefined(args.glob, config?.glob);
+  const schemaPattern = firstDefined(args['schema-pattern'], config?.['schema-pattern'], config?.schemaPattern);
+  const reportPath = firstDefined(args.report, config?.report);
+  const manifestPath = firstDefined(args.manifest, config?.manifest);
+  const baselineManifestPath = firstDefined(args['baseline-manifest'], args['compare-manifest'], config?.['baseline-manifest'], config?.['compare-manifest'], null);
+  const strict = !!firstDefined(args.strict, config?.strict, false);
+  const uiMapSchemaPath = firstDefined(args['ui-map-schema'], config?.['ui-map-schema'], path.join(path.dirname(new URL(import.meta.url).pathname), '../examples/ui-map.schema.json'));
 
   // Batch mode
   if (globArg) {
@@ -343,6 +366,7 @@ function main() {
       try { rxSchema = new RegExp(schemaPattern); } catch { console.warn(`[schema-pattern] regex inválida: ${schemaPattern}`); }
     }
     let uiMap = null;
+    let resourceMap = null;
     let validateUiMap = null;
     if (uiMapPath && fs.existsSync(uiMapPath)) {
       try {
@@ -367,6 +391,17 @@ function main() {
         }
       } catch (e) { console.warn(`[ui-map] erro ao carregar: ${e?.message || e}`); }
     }
+    // Load resource-map if provided
+    if (resourceMapPath && fs.existsSync(resourceMapPath)) {
+      try {
+        const raw = fs.readFileSync(resourceMapPath, 'utf8');
+        const ext = path.extname(resourceMapPath).toLowerCase();
+        resourceMap = (ext === '.yaml' || ext === '.yml') ? YAML.parse(raw) : JSON.parse(raw);
+      } catch (e) {
+        console.warn(`[resource-map] erro ao carregar: ${e?.message || e}`);
+      }
+    }
+
     ensureDir(outDir);
     const schemaReferenceAccumulator = new Map();
     for (const file of files) {
@@ -428,6 +463,9 @@ function main() {
           }
         }
         let outputSchema = injectXuiIntoSchema(working, { schemaName: name });
+        if (resourceMap) {
+          try { outputSchema = applyResourceMap(outputSchema, resourceMap); } catch (e) { console.warn(`[resource-map] falha ao aplicar: ${e?.message || e}`); }
+        }
         if (uiMap) {
           outputSchema = mergeWithUiMap(name, outputSchema, uiMap);
         }
@@ -688,6 +726,18 @@ function main() {
     }
   }
   let outputSchema = injectXuiIntoSchema(working, { schemaName: resolvedSchemaName });
+
+  // resource-map merge (conventions)
+  if (resourceMapPath && fs.existsSync(resourceMapPath)) {
+    try {
+      const raw = fs.readFileSync(resourceMapPath, 'utf8');
+      const ext = path.extname(resourceMapPath).toLowerCase();
+      const resourceMap = (ext === '.yaml' || ext === '.yml') ? YAML.parse(raw) : JSON.parse(raw);
+      outputSchema = applyResourceMap(outputSchema, resourceMap);
+    } catch (e) {
+      console.warn(`[resource-map] Falha ao aplicar '${resourceMapPath}':`, e?.message || e);
+    }
+  }
 
   // ui-map merge (overrides)
   if (uiMapPath) {

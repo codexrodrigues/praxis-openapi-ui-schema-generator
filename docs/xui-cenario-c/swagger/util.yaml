@@ -1,0 +1,826 @@
+openapi: 3.0.1
+components:
+  schemas:
+    InstituicaoResumoDTO:
+        type: object
+        properties:
+          uuid:
+            type: string
+            format: uuid
+            description: UUID da instituição
+            example: 770e8400-e29b-41d4-a716-446655440002
+          codigo:
+            type: string
+            maxLength: 20
+            description: Código da instituição
+            example: UNIV001
+          nomeCompleto:
+            type: string
+            maxLength: 100
+            description: Nome completo da instituição
+            example: Universidade Federal de Tecnologia
+          nomeAbreviado:
+            type: string
+            maxLength: 50
+            description: Nome abreviado da instituição
+            example: UFT
+
+    MantenedoraResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da mantenedora
+          example: 880e8400-e29b-41d4-a716-446655440003
+        codigo:
+          type: string
+          maxLength: 50
+          description: Código da mantenedora
+          example: FUND001
+        nomeCompleto:
+          type: string
+          maxLength: 500
+          description: Nome completo da mantenedora
+          example: Fundação Educacional de Desenvolvimento Tecnológico
+        nomeAbreviado:
+          type: string
+          maxLength: 100
+          description: Nome abreviado da mantenedora
+          example: FEDT
+
+    UnidadeEnsinoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da unidade de ensino
+          example: 660e8400-e29b-41d4-a716-446655440001
+        codigo:
+          type: string
+          maxLength: 20
+          description: Código da unidade de ensino
+          example: CAM001
+        nomeCompleto:
+          type: string
+          maxLength: 100
+          description: Nome completo da unidade de ensino
+          example: Campus Central da Universidade
+        nomeAbreviado:
+          type: string
+          maxLength: 50
+          description: Nome abreviado da unidade de ensino
+          example: Campus Central
+
+    UnidadeEnsinoDeptoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do departamento
+          example: 660e8400-e29b-41d4-a716-446655440001
+        codigo:
+          type: string
+          maxLength: 50
+          description: Código do departamento
+          example: ENG001
+        nome:
+          type: string
+          maxLength: 200
+          description: Nome do departamento
+          example: Departamento de Engenharia de Software
+        unidadeEnsino:
+          $ref: '#/components/schemas/UnidadeEnsinoResumoDTO'
+
+    UnidadeFisicaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da unidade física
+          example: 880e8400-e29b-41d4-a716-446655440003
+        codigo:
+          type: string
+          maxLength: 20
+          description: Código da unidade física
+          example: PRED001
+        nomeCompleto:
+          type: string
+          maxLength: 100
+          description: Nome completo da unidade física
+          example: Prédio Principal da Universidade
+        nomeAbreviado:
+          type: string
+          maxLength: 50
+          description: Nome abreviado da unidade física
+          example: Prédio Principal
+
+    TipoDependenciaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de dependência
+          example: 770e8400-e29b-41d4-a716-446655440002
+        tipo:
+          type: string
+          description: Tipo de dependência
+          example: SALA_AULA
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição do tipo de dependência
+          example: Sala de Aula
+
+    UnidadeFisicaDependenciaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da dependência de unidade física
+          example: 660e8400-e29b-41d4-a716-446655440001
+        dependencia:
+          type: string
+          maxLength: 20
+          description: Código da dependência
+          example: SALA101
+        descricao:
+          type: string
+          maxLength: 255
+          description: Descrição da dependência
+          example: Sala de Aula 101 - Bloco A
+        unidadeFisica:
+          $ref: '#/components/schemas/UnidadeFisicaResumoDTO'
+
+    TipoDocumentoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de documento
+          example: 770e8400-e29b-41d4-a716-446655440002
+        tipo:
+          type: string
+          description: Tipo de documento
+          example: CNPJ
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição do tipo de documento
+          example: Cadastro Nacional da Pessoa Jurídica
+
+    TipoEnderecoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de endereço
+          example: 770e8400-e29b-41d4-a716-446655440002
+        tipo:
+          type: string
+          description: Tipo de endereço
+          example: RESIDENCIAL
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição do tipo de endereço
+          example: Endereço Residencial
+ 
+    TipoTelefoneResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de telefone
+          example: 770e8400-e29b-41d4-a716-446655440002
+        tipo:
+          type: string
+          description: Tipo de telefone
+          example: COMERCIAL
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição do tipo de telefone
+          example: Telefone Comercial
+
+    TipoContatoEletronicoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de contato eletrônico
+          example: 770e8400-e29b-41d4-a716-446655440002
+        tipo:
+          type: string
+          description: Tipo de contato eletrônico
+          example: EMAIL
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição do tipo de contato eletrônico
+          example: Endereço de Email
+
+    TurnoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do turno
+        codigo:
+          type: string
+          description: Código do turno
+        descricao:
+          type: string
+          description: Descrição do turno
+
+    CursoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único do curso
+          example: "660e8400-e29b-41d4-a716-446655440001"
+        codigo:
+          type: string
+          maxLength: 20
+          description: Código do curso
+          example: "ENG001"
+        nome:
+          type: string
+          maxLength: 200
+          description: Nome do curso
+          example: "Engenharia de Software"
+        modalidade:
+          type: string
+          maxLength: 50
+          description: Modalidade do curso
+          example: "Presencial"
+      example:
+        uuid: "660e8400-e29b-41d4-a716-446655440001"
+        codigo: "ENG001"
+        nome: "Engenharia de Software"
+        modalidade: "Presencial"
+
+    NivelCursoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do nível
+        codigo:
+          type: string
+          description: Código do nível
+        descricao:
+          type: string
+          description: Descrição do nível
+
+    ModalidadeCursoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da modalidade
+        codigo:
+          type: string
+          description: Código da modalidade
+        descricao:
+          type: string
+          description: Descrição da modalidade
+
+    GrupoCursoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do grupo
+        codigo:
+          type: string
+          description: Código do grupo
+        descricao:
+          type: string
+          description: Descrição do grupo
+
+    CurriculoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do currículo
+        codigo:
+          type: string
+          description: Código do currículo
+        curso:
+          type: object
+          properties:
+            codigo:
+              type: string
+            nome:
+              type: string
+        turno:
+          type: object
+          properties:
+            codigo:
+              type: string
+            descricao:
+              type: string
+    
+    SerieResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da série
+        serie:
+          type: integer
+          format: int64
+          description: Número da série
+        descricao:
+          type: string
+          description: Descrição da série
+
+    DisciplinaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da disciplina
+        codigo:
+          type: string
+          description: Código da disciplina
+        nome:
+          type: string
+          description: Nome da disciplina
+
+    GrupoConceitoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+        type: 'array'
+
+
+    PeriodoLetivoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único do período letivo
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        ano:
+          type: integer
+          format: int64
+          description: Ano do período letivo
+          example: 2025
+        periodo:
+          type: integer
+          format: int64
+          description: Número do período
+          example: 2
+        descricaoAbreviada:
+          type: string
+          maxLength: 6
+          description: Descrição abreviada do período
+          example: "2025/2"
+        descricao:
+          type: string
+          maxLength: 100
+          description: Descrição completa do período letivo
+          example: "Segundo Semestre de 2025"
+      example:
+        uuid: "660e8400-e29b-41d4-a716-446655440001"
+        ano: 2025
+        periodo: 2
+        descricaoAbreviada: "2025/2"
+        descricao: "Segundo Semestre de 2025"
+
+    TurmaSerieResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da turma série
+        codigoTurma:
+          type: string
+          description: Código da turma
+        serie:
+          $ref: '#/components/schemas/SerieResumoDTO'
+        periodoLetivo:
+          $ref: '#/components/schemas/PeriodoLetivoResumoDTO'
+
+    SubdisciplinaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da subdisciplina
+        codigo:
+          type: string
+          description: Código da subdisciplina
+        nome:
+          type: string
+          description: Nome da subdisciplina
+
+    SubperiodoLetivoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único do subperíodo letivo
+        codigo:
+          type: string
+          description: Código do subperíodo letivo
+        descricao:
+          type: string
+          description: Descrição do subperíodo letivo
+
+    TurmaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da turma
+        codigo:
+          type: string
+          description: Código da turma
+        descricao:
+          type: string
+          description: Descrição da turma
+        disciplina:
+          $ref: '#/components/schemas/DisciplinaResumoDTO'
+
+    AvaliacaoTurmaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da avaliação de turma
+        codigo:
+          type: string
+          description: Código da avaliação
+        descricao:
+          type: string
+          description: Descrição da avaliação
+        turma:
+          $ref: '#/components/schemas/TurmaResumoDTO'
+
+    TipoDisciplinaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único do tipo de disciplina
+        codigo:
+          type: string
+          description: Código do tipo de disciplina
+        descricao:
+          type: string
+          description: Descrição do tipo de disciplina
+        nivel0:
+          type: string
+          description: Primeiro nível hierárquico
+        nivel1:
+          type: string
+          description: Segundo nível hierárquico
+        nivel2:
+          type: string
+          description: Terceiro nível hierárquico
+
+    GradeCurricularResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da turma
+        descricao:
+          type: string
+          description: Descrição da turma
+        disciplina:
+          $ref: '#/components/schemas/DisciplinaResumoDTO'
+        curriculo:
+          $ref: '#/components/schemas/CurriculoResumoDTO'
+        serieideal:
+          $ref: '#/components/schemas/SerieResumoDTO'
+
+    DependenciaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: Identificador único da dependência
+        codigo:
+          type: string
+          description: Código da dependência
+        nome:
+          type: string
+          description: Nome da dependência
+
+    CursoInepHabilitacaoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        habilitacao:
+          type: string
+        titulo:
+          type: string
+
+    PessoaJuridicaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nome:
+          type: string
+
+    PessoaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        nomeCompleto:
+          type: string
+        nomeSocial:
+          type: string
+        cpf:
+          type: string
+
+
+    TipoIngressoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        tipoIngresso:
+          type: string
+        descricao:
+          type: string
+
+    TipoIngressoMecResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+
+    GrupoAlunoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+
+    AlunoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        registro:
+          type: string
+        nomeCompleto:
+          type: string
+
+    DocenteResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do docente
+          example: 550e8400-e29b-41d4-a716-446655440000
+        codigo:
+          type: string
+          description: Código do docente
+          example: DOC001
+        nome:
+          type: string
+          description: Nome do docente
+          example: Prof. Carlos Alberto Santos
+        pessoa:
+          $ref: '#/components/schemas/PessoaResumoDTO'
+
+    CategoriaDocenteResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+
+    GrupoFuncionarioResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+
+    SetorResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        descricao:
+          type: string
+          
+    TurmaDocenteResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da vinculação turma-docente
+          example: 110e8400-e29b-41d4-a716-446655440011
+        docente:
+          $ref: '#/components/schemas/DocenteResumoDTO'
+        turma:
+          $ref: '#/components/schemas/TurmaResumoDTO'
+
+    TipoLicencaMaterialResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de licença de material
+          example: 550e8400-e29b-41d4-a716-446655440000
+        descricao:
+          type: string
+          description: Descrição do tipo de licença
+          example: Livro Digital
+        ativo:
+          type: string
+          description: Status ativo (S/N)
+          example: S
+
+    PreMatriculaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da pré-matrícula
+          example: 550e8400-e29b-41d4-a716-446655440000
+        aluno:
+          $ref: '#/components/schemas/AlunoResumoDTO'
+        disciplina:
+          $ref: '#/components/schemas/DisciplinaResumoDTO'
+        confirmada:
+          type: string
+          description: Se está confirmada (S/N)
+          example: S
+
+    MatriculaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da matrícula
+          example: 550e8400-e29b-41d4-a716-446655440000
+        aluno:
+          $ref: '#/components/schemas/AlunoResumoDTO'
+        turma:
+          $ref: '#/components/schemas/TurmaResumoDTO'
+        situacao:
+          type: string
+          description: Situação da matrícula
+          example: APROVADO
+
+    SituacaoDetalheMatriculaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da situação detalhe
+          example: 880e8400-e29b-41d4-a716-446655440003
+        situacaoDetalhe:
+          type: string
+          description: Situação detalhe
+          example: APROVADO_MEDIA
+        situacaoLyceum:
+          type: string
+          description: Situação Lyceum
+          example: APROVADO
+
+    GrupoDisciplinaResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do grupo de disciplina
+          example: 990e8400-e29b-41d4-a716-446655440004
+        codigo:
+          type: string
+          description: Código do grupo
+          example: GRUP001
+        nome:
+          type: string
+          description: Nome do grupo
+          example: Ciências Exatas
+
+    DocenteUnidadeEnsinoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID da vinculação docente-unidade
+          example: 550e8400-e29b-41d4-a716-446655440000
+        docente:
+          $ref: '#/components/schemas/DocenteResumoDTO'
+        departamento:
+          $ref: '#/components/schemas/DepartamentoResumoDTO'
+
+    DepartamentoResumoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do departamento
+          example: 770e8400-e29b-41d4-a716-446655440002
+        codigo:
+          type: string
+          description: Código do departamento
+          example: DEPTO001
+        nome:
+          type: string
+          description: Nome do departamento
+          example: Departamento de Ciências Exatas
+
+    TipoRelacionamentoDTO:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID do tipo de relacionamento
+          example: 770e8400-e29b-41d4-a716-446655440002
+        codigo:
+          type: string
+          description: Código do tipode relacionamento
+          example: TDRO001
+        nome:
+          type: string
+          description: Nome do tipo de relacionamento
+          example: PAI, MAE, IRMAO, ESPOSA
+
+
+
+          
+

@@ -1,0 +1,193 @@
+openapi: 3.0.1
+components:
+  responses:
+    InvalidInput:
+      description: Parâmetros Inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: '404 - O servidor não encontrou o recurso ou não está disposto a divulgar sua existência.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotAuthorized:
+      description: '401 - O servidor não autorizou a requisição. Access Token inválido.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: '403 - O servidor não autorizou a requisição. O Access Token não possui permissão para acessar o recurso.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: '422 - O servidor não conseguiu processar as informações contidas na requisição.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: '400 - O servidor não processará a solicitação devido a algo que é percebido como sendo um erro do cliente. Este é um erro genérico.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: '409 - Conflito de recursos'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Erro Inesperado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  parameters:
+    ppage:
+      name: 'pagina'
+      in: 'query'
+      description: Página que se deseja retornar (0..N).
+      schema:
+        type: 'integer'
+    psize:
+      name: 'size'
+      in: 'query'
+      description: Número de itens por página.
+      schema:
+        type: 'integer'
+    psort:
+      name: 'sort'
+      in: 'query'
+      description: |-
+        Query parameter genérico que permite passagem de critérios de ordenação para pesquisa.
+        Todos os campos primitivos do schema object utilizado no response do endpoint são ordenáveis.
+        Assim, se faz necessário identificar o schema object para obter os campos ordenáveis.
+
+        Multiplos critérios podem ser definidos separando-os por vírgula:
+        https://domain/path?sort=nome,dataNascimento
+
+        O formato 'exploded' parameter também é suportado na API:
+        https://domain/path?sort=nome&sort=dataNascimento
+
+        Para ordenação decrescente, um hífen deve ser utilizado como prefixo do campo:
+        https://domain/path?sort=-nome
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      explode: false
+      examples:
+        orderByNome:
+          summary: 'ordenação pelo campo "nome" do schema object'
+          value: ['nome']
+        orderByNomeDataNascimento:
+          summary: 'ordenação pelos campos "nome" e "dataNascimento" do schema object'
+          value: ['nome', 'dataNascimento']
+        orderByNomeDataNascimentoDesc:
+          summary: 'ordenação pelos campos "nome" (ascendente) e "dataNascimento" (descendente) do schema object'
+          value: ['nome', '-dataNascimento']
+    uuidpathparam:
+      name: uuid
+      in: path
+      required: true
+      description: Identificador único (UUID)
+      schema:
+        type: string
+        format: uuid
+    pfilterprincipal:
+      name: filter
+      in: query
+      description: |-
+        Filtro genérico por campo `principal` de acordo com o domínio.
+
+        Exemplo de uso:
+        - `filter=principal:true` para buscar apenas registros principais.
+
+        Operadores suportados:
+        - `:` (igualdade)
+
+        Aplicável para:
+        - UnidadeEnsino (Endereco, Telefone, ContatoEletronico)
+        - UnidadeFisica (Endereco, Telefone, ContatoEletronico)
+        - Mantenedora (Endereco, Telefone, ContatoEletronico)
+        - Instituicao (Endereco, Telefone, ContatoEletronico)
+      required: false
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+  schemas:
+    Error:
+      required:
+        - code
+        - message
+      type: object
+      properties:
+        status:
+          type: integer
+          description: Código de status HTTP
+          example: 400
+        code:
+          type: integer
+          format: int32
+          example: 123
+        message:
+          type: string
+          description: Mensagem descritiva do erro
+          example: Dados de entrada inválidos
+    PageDefaultProperties:
+      type: object
+      properties:
+        page:
+          type: 'integer'
+          format: 'int32'
+          example: 5
+        size:
+          type: 'integer'
+          format: 'int32'
+          example: 20
+        totalPages:
+          type: 'integer'
+          format: 'int32'
+          example: 10
+        totalElements:
+          type: 'integer'
+          format: 'int64'
+          example: 189
+    RegisterDefaultProperties:
+      type: object
+      properties:
+        uuid:
+          type: string
+          description: Identificador do Registro. Esta propiedade é gerada e preenchida automaticamente pelo sistema
+          format: uuid
+        cadastradoPor:
+          type: string
+          description: Usuario que realizou o cadastro do Registro. Esta propiedade tem que ser preenchida
+        dataCadastro:
+          type: string
+          description: Data e Hora da criação do Registro. Este campo é preenchido automaticamente pelo sistema
+          format: date-time
+        alteradoPor:
+          type: string
+          description: Usuario que realizou a alteração do Registro. Esta propiedade tem que ser preenchida
+        dataAlteracao:
+          type: string
+          description: Data e Hora da alteração do Registro. Este campo é preenchido automaticamente pelo sistema
+          format: date-time
+    IntegrationDefaultProperties:
+      type: object
+      properties:
+        idExterno:
+          type: string
+          description: |-
+            Campo que identifica o objeto integrado
+          example: '12345'

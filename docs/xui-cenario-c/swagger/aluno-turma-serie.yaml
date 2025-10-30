@@ -1,0 +1,370 @@
+openapi: 3.0.1
+info:
+  title: Aluno Turma Serie API
+  description: |
+    API REST para gerenciamento de matrículas de alunos em turmas por série com suporte a multi-tenancy.
+    
+    ## Características
+    - **Multi-tenant**: Isolamento por tenant via JWT token
+    - **Auditoria**: Controle automático de criação e modificação
+    - **Paginação**: Listagem com paginação e filtros
+    - **Validação**: Validações robustas de entrada
+    - **UUID**: Identificação externa segura
+    - **Relacionamentos**: Vinculação com aluno e turma/série
+    - **Integridade**: Constraint de unicidade por aluno/turma-série
+    - **Controle Acadêmico**: Gestão de situação, número de chamada e carteira
+    
+    ## Autenticação
+    Esta API requer autenticação via JWT Bearer token que contém as informações do tenant.
+  version: 1.0.0
+
+tags:
+  - name: AlunoTurmaSerie
+    description: Operações relacionadas às matrículas de alunos em turmas por série
+
+paths:
+  /gestao-academica/alunos-turmas-series:
+    post:
+      tags:
+        - AlunoTurmaSerie
+      summary: Criar nova matrícula
+      description: Cria uma nova matrícula de aluno em turma/série para o tenant especificado
+      operationId: criarAlunoTurmaSerie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoTurmaSerieRequestDTO'
+            examples:
+              matricula_ativa:
+                summary: Matrícula Ativa
+                value:
+                  alunoUuid: 550e8400-e29b-41d4-a716-446655440001
+                  turmaSerieUuid: 550e8400-e29b-41d4-a716-446655440002
+                  numeroChamada: 15
+                  situacao: ATIVO
+                  numeroCarteira: "001"
+              matricula_transferido:
+                summary: Aluno Transferido
+                value:
+                  alunoUuid: 550e8400-e29b-41d4-a716-446655440003
+                  turmaSerieUuid: 550e8400-e29b-41d4-a716-446655440004
+                  numeroChamada: 22
+                  situacao: TRANSFERIDO
+                  numeroCarteira: "045"
+      responses:
+        '201':
+          description: Matrícula criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoTurmaSerieResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags:
+        - AlunoTurmaSerie
+      summary: Listar matrículas
+      description: Lista todas as matrículas do tenant com paginação e filtros
+      operationId: listarAlunosTurmasSeries
+      parameters:
+        - $ref: '#/components/parameters/ppage'
+        - $ref: '#/components/parameters/psize'
+        - $ref: '#/components/parameters/psort'
+        - $ref: '#/components/parameters/pfilterAlunoTurmaSerie'
+      responses:
+        '200':
+          description: Lista de matrículas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageResponseAlunoTurmaSerie'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /gestao-academica/alunos-turmas-series/{uuid}:
+    get:
+      tags:
+        - AlunoTurmaSerie
+      summary: Buscar matrícula por UUID
+      description: Retorna uma matrícula específica pelo seu UUID
+      operationId: buscarAlunoTurmaSerieUuid
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '200':
+          description: Matrícula encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoTurmaSerieResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags:
+        - AlunoTurmaSerie
+      summary: Atualizar matrícula
+      description: Atualiza uma matrícula existente
+      operationId: atualizarAlunoTurmaSerie
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlunoTurmaSerieRequestDTO'
+            example:
+              alunoUuid: 550e8400-e29b-41d4-a716-446655440001
+              turmaSerieUuid: 550e8400-e29b-41d4-a716-446655440002
+              numeroChamada: 18
+              situacao: ATIVO
+              numeroCarteira: "002"
+      responses:
+        '200':
+          description: Matrícula atualizada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlunoTurmaSerieResponseDTO'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags:
+        - AlunoTurmaSerie
+      summary: Remover matrícula
+      description: Remove uma matrícula pelo UUID
+      operationId: removerAlunoTurmaSerie
+      parameters:
+        - $ref: '#/components/parameters/uuidpathparam'
+      responses:
+        '204':
+          description: Matrícula removida com sucesso
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/NotAuthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    pfilterAlunoTurmaSerie:
+      name: 'filter'
+      in: 'query'
+      description: |-
+        Define filtros para busca de matrículas.
+
+        Filtros disponíveis:
+
+          Operadores: (:) igual (;) like
+
+          - Filtro por UUID do aluno (field: alunoUuid):
+            filter=alunoUuid:550e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por curso (field: cursoUuid):
+            filter=cursoUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por turno (field: turnoUuid):
+            filter=turnoUuid:660e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por currículo (field: curriculoUuid):
+            filter=curriculoUuid:550e8400-e29b-41d4-a716-446655440000
+          
+          - Filtro por série (field: serieUuid):
+            filter=serieUuid:550e8400-e29b-41d4-a716-446655440000
+
+          - Filtro por UUID da turma/série (field: turmaSerieUuid):
+            filter=turmaSerieUuid:550e8400-e29b-41d4-a716-446655440002
+
+          - Filtro por período letivo (field: periodoLetivoUuid):
+            filter=periodoLetivoUuid:660e8400-e29b-41d4-a716-446655440001
+
+          - Filtro por código da turma (field: codigoTurma):
+            filter=codigoTurma:A
+
+          - Filtro por situação (field: situacao):
+            filter=situacao:ATIVO
+      schema:
+        type: 'array'
+        items:
+          type: 'string'
+      style: 'pipeDelimited'
+   
+
+  schemas:
+    AlunoTurmaSerieRequestDTO:
+      type: object
+      required:
+        - alunoUuid
+        - turmaSerieUuid
+        - situacao
+      properties:
+        alunoUuid:
+          type: string
+          format: uuid
+          description: UUID do aluno
+          example: 550e8400-e29b-41d4-a716-446655440001
+        turmaSerieUuid:
+          type: string
+          format: uuid
+          description: UUID da turma/série
+          example: 550e8400-e29b-41d4-a716-446655440002
+        numeroChamada:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Número de chamada do aluno na turma
+          example: 15
+        situacao:
+          type: string
+          maxLength: 20
+          enum: [ATIVO, INATIVO, TRANSFERIDO, CONCLUIDO, EVADIDO, TRANCADO]
+          description: Situação da matrícula do aluno
+          example: ATIVO
+        numeroCarteira:
+          type: string
+          maxLength: 10
+          description: Número da carteira do aluno
+          example: "001"
+      example:
+        alunoUuid: 550e8400-e29b-41d4-a716-446655440001
+        turmaSerieUuid: 550e8400-e29b-41d4-a716-446655440002
+        numeroChamada: 15
+        situacao: ATIVO
+        numeroCarteira: "001"
+
+    AlunoTurmaSerieResponseDTO:
+      allOf:
+        - $ref: '#/components/schemas/RegisterDefaultProperties'
+        - type: object
+          properties:
+            aluno:
+              $ref: '#/components/schemas/AlunoResumoDTO'
+            turmaSerie:
+              $ref: '#/components/schemas/TurmaSerieResumoDTO'
+            numeroChamada:
+              type: integer
+              format: int64
+              description: Número de chamada do aluno na turma
+              example: 15
+            situacao:
+              type: string
+              maxLength: 20
+              description: Situação da matrícula do aluno
+              example: ATIVO
+            numeroCarteira:
+              type: string
+              maxLength: 10
+              description: Número da carteira do aluno
+              example: "001"
+      example:
+        uuid: 550e8400-e29b-41d4-a716-446655440000
+        aluno:
+          uuid: 550e8400-e29b-41d4-a716-446655440001
+          codigo: ALU001
+          nomeCompleto: João Silva Santos
+          matricula: 2025001
+        turmaSerie:
+          uuid: 550e8400-e29b-41d4-a716-446655440002
+          codigo: TURM001
+          descricao: 3º Ano A - Ensino Médio
+          turma:
+            codigo: 3A
+            descricao: 3º Ano A
+          serie:
+            codigo: 3EM
+            descricao: 3º Ano - Ensino Médio
+        numeroChamada: 15
+        situacao: ATIVO
+        numeroCarteira: "001"
+        cadastradoPor: secretaria@example.com
+        dataCadastro: '2025-08-08T10:30:00Z'
+        alteradoPor: secretaria@example.com
+        dataAlteracao: '2025-08-08T10:30:00Z'
+
+    PageResponseAlunoTurmaSerie:
+      allOf:
+        - $ref: '#/components/schemas/PageDefaultProperties'
+        - type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/AlunoTurmaSerieResponseDTO'
+              description: Lista de matrículas da página atual
+      example:
+        content:
+          - uuid: 550e8400-e29b-41d4-a716-446655440000
+            aluno:
+              uuid: 550e8400-e29b-41d4-a716-446655440001
+              codigo: ALU001
+              nomeCompleto: João Silva Santos
+              matricula: 2025001
+            turmaSerie:
+              uuid: 550e8400-e29b-41d4-a716-446655440002
+              codigo: TURM001
+              descricao: 3º Ano A - Ensino Médio
+              turma:
+                codigo: 3A
+                descricao: 3º Ano A
+              serie:
+                codigo: 3EM
+                descricao: 3º Ano - Ensino Médio
+            numeroChamada: 15
+            situacao: ATIVO
+            numeroCarteira: "001"
+            cadastradoPor: secretaria@example.com
+            dataCadastro: '2025-08-08T10:30:00Z'
+        page: 0
+        size: 20
+        totalPages: 1
+        totalElements: 1
+
+   
